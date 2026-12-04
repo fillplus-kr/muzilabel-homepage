@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라벨친구 온라인 라벨 디자이너</title>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:#13233f;background:#f4f6fa}
+.wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(11,42,91,.06)}
+.side{flex:0 0 320px;max-width:100%}
+.main{flex:1 1 420px;min-width:300px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:15px;margin:0 0 10px;color:#0b2a5b}
+label{display:block;font-size:12px;color:#55627a;margin:8px 0 4px}
+select,input[type=text],input[type=number],textarea{width:100%;padding:8px 10px;border:1px solid #cfd8e6;border-radius:8px;font-size:14px;font-family:inherit}
+textarea{min-height:56px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{border:0;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;background:#e8eef8;color:#0b2a5b;font-family:inherit}
+button.pri{background:#0b5cc6;color:#fff}button.warn{background:#fde8e6;color:#b3261e}
+button:hover{filter:brightness(.96)}
+.sec{border-top:1px solid #eef1f6;margin-top:14px;padding-top:12px}
+#stageBox{display:flex;align-items:center;justify-content:center;min-height:360px;background:repeating-conic-gradient(#eef2f8 0 25%,#f8fafd 0 50%) 0 0/20px 20px;border-radius:12px;padding:20px;overflow:auto}
+canvas#stage{background:transparent;cursor:move;touch-action:none}
+.hint{font-size:12px;color:#6b7891;line-height:1.5}
+.list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:#f4f6fa;font-size:13px;cursor:pointer}
+.item.on{background:#dbe8fb;outline:1px solid #0b5cc6}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px}
+.chk input{width:auto}
+.badge{display:inline-block;background:#ffd23f;color:#0b2a5b;font-weight:800;font-size:12px;border-radius:20px;padding:3px 10px}
+</style></head><body>
+<div style="background:#0b2a5b;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><a href="index.html" style="color:#fff;text-decoration:none;font-weight:800">← 라벨친구 홈</a><span style="font-weight:700">온라인 라벨 디자이너</span><a href="index.html#order" style="background:#ffd23f;color:#0b2a5b;text-decoration:none;font-weight:800;padding:6px 14px;border-radius:20px">주문 문의</a></div>
+<div class="wrap">
+ <div class="side">
+  <div class="panel">
+   <h2>1. 라벨 사이즈</h2>
+   <select id="size"></select>
+   <div class="row" id="customRow" style="display:none"><div><label>가로(mm)</label><input type="number" id="cw" value="100" min="10" max="300"></div><div><label>세로(mm)</label><input type="number" id="ch" value="50" min="10" max="300"></div></div>
+   <div class="chk"><input type="checkbox" id="round"><span>원형 라벨</span></div>
+   <div class="sec"><h2>2. 요소 추가</h2>
+    <div class="btns"><button onclick="add('text')">＋ 글자</button><button onclick="add('barcode')">＋ 바코드</button><button onclick="add('qr')">＋ QR</button><button onclick="document.getElementById('imgf').click()">＋ 로고/이미지</button></div>
+    <input type="file" id="imgf" accept="image/*" style="display:none">
+    <label>빠른 시작</label>
+    <div class="btns"><button onclick="preset('product')">상품명+바코드</button><button onclick="preset('qr')">QR+문구</button><button onclick="preset('addr')">주소 라벨</button></div>
+    <div class="list" id="list"></div>
+   </div>
+   <div class="sec" id="props"></div>
+  </div>
+ </div>
+ <div class="main">
+  <div class="panel">
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">미리보기 <span class="badge" id="dim"></span></h2><span class="hint">요소를 끌어서 옮기세요 · 방향키 0.5mm 이동</span></div>
+   <div id="stageBox" style="margin-top:10px"><canvas id="stage"></canvas></div>
+  </div>
+  <div class="panel">
+   <h2>3. 일련번호 (선택)</h2>
+   <div class="hint">글자·바코드·QR 내용에 <b>{번호}</b>를 넣으면 매수만큼 번호가 1씩 늘어난 라벨이 만들어집니다.</div>
+   <div class="row"><div><label>시작 번호</label><input type="number" id="sStart" value="1"></div><div><label>자릿수</label><input type="number" id="sDigits" value="4" min="1" max="10"></div><div><label>매수</label><input type="number" id="sCount" value="1" min="1" max="2000"></div></div>
+   <div class="sec"><h2>4. 내려받기</h2>
+    <div class="btns"><button class="pri" onclick="exportPDF()">PDF 내려받기 (라벨 크기)</button><button onclick="exportPNG()">PNG 내려받기 (300dpi)</button><button onclick="saveJSON()">디자인 저장</button><button onclick="document.getElementById('jf').click()">디자인 불러오기</button><button class="warn" onclick="if(confirm('모두 지울까요?')){els=[];sel=-1;draw()}">모두 지우기</button></div>
+    <input type="file" id="jf" accept=".json" style="display:none">
+    <p class="hint">PDF는 라벨 1장 = 1페이지(실제 mm 크기)로 만들어져 라벨 프린터 드라이버에서 바로 인쇄할 수 있습니다. 인쇄 시 "실제 크기(100%)"로 출력하세요.<br>바코드·QR·일련번호를 인쇄한 라벨 제작이 필요하시면 저장한 PDF와 함께 <a href="index.html#order" style="color:#0b5cc6;font-weight:700">주문 문의</a>로 상담해 주세요.</p>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+const SIZES=[["100x300","절취선"],["100x150","절취선"],["100x120","절취선"],["100x114","절취선"],["100x100","절취선"],["100x80","절취선"],["100x70","절취선"],["100x55","절취선"],["100x50","절취선"],["100x40","절취선"],["90x100","절취선"],["90x80","절취선"],["90x70","절취선"],["90x30","절취선"],["85x115",""],["85x90","절취선"],["85x57","절취선"],["80x90","절취선"],["80x100","절취선"],["80x70","절취선"],["80x60","절취선"],["80x52","절취선"],["80x50","절취선"],["80x40","절취선"],["70x120","절취선"],["75x75","절취선"],["75x55","절취선"],["70x70",""],["70x40","절취선"],["70x20",""],["60x70","절취선"],["65x40","절취선"],["65x35","절취선"],["60x30",""],["60x25",""],["55x105","절취선"],["50x50","절취선"],["50x30",""],["50x20",""],["45x45",""],["40x40","원형"],["40x20",""],["35x40",""],["45x15",""],["30x20",""],["25x30",""]];
+const sizeSel=document.getElementById('size');
+SIZES.forEach(([s,t])=>{const o=document.createElement('option');o.value=s;o.textContent=s.replace('x',' × ')+' mm'+(t?' ('+t+')':'');sizeSel.appendChild(o)});
+{const o=document.createElement('option');o.value='custom';o.textContent='직접 입력';sizeSel.appendChild(o);}
+let W=100,H=50,ROUND=false,els=[],sel=-1,imgs={};
+const cv=document.getElementById('stage'),cx=cv.getContext('2d');
+function readSize(){const v=sizeSel.value;document.getElementById('customRow').style.display=v==='custom'?'flex':'none';
+ if(v==='custom'){W=+document.getElementById('cw').value||100;H=+document.getElementById('ch').value||50}else{[W,H]=v.split('x').map(Number)}
+ const t=SIZES.find(s=>s[0]===v);if(t&&t[1]==='원형'){document.getElementById('round').checked=true}
+ ROUND=document.getElementById('round').checked;document.getElementById('dim').textContent=W+' × '+H+' mm';draw()}
+sizeSel.onchange=readSize;['cw','ch'].forEach(i=>document.getElementById(i).oninput=readSize);document.getElementById('round').onchange=readSize;
+function pxmm(){const box=document.getElementById('stageBox');const maxW=Math.max(260,box.clientWidth-40),maxH=520;return Math.min(maxW/W,maxH/H,8)}
+function serial(t,n){const st=+document.getElementById('sStart').value||1,d=+document.getElementById('sDigits').value||1;return String(t).replace(/\{번호\}/g,String(st+n).padStart(d,'0'))}
+function makeBarcode(data){const c=document.createElement('canvas');try{JsBarcode(c,data||' ',{format:'CODE128',displayValue:false,margin:0,width:4,height:120})}catch(e){c.width=10;c.height=10}return c}
+function makeQR(data){const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(data||' ')));q.make();const n=q.getModuleCount(),s=10,c=document.createElement('canvas');c.width=c.height=n*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n*s,n*s);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(k*s,r*s,s,s);return c}
+function render(g,sc,n,showSel){g.save();g.clearRect(0,0,W*sc,H*sc);
+ g.beginPath();if(ROUND){g.ellipse(W*sc/2,H*sc/2,W*sc/2,H*sc/2,0,0,7)}else{const r=1.5*sc;g.moveTo(r,0);g.arcTo(W*sc,0,W*sc,H*sc,r);g.arcTo(W*sc,H*sc,0,H*sc,r);g.arcTo(0,H*sc,0,0,r);g.arcTo(0,0,W*sc,0,r)}
+ g.closePath();g.fillStyle='#fff';g.fill();g.save();g.clip();
+ els.forEach((e,i)=>{g.save();g.translate(e.x*sc,e.y*sc);if(e.rot)g.rotate(e.rot*Math.PI/180);
+  if(e.type==='text'){const fs=e.size*0.3528*sc;g.font=(e.bold?'800 ':'400 ')+fs+'px "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif';g.fillStyle=e.color||'#000';g.textBaseline='top';g.textAlign=e.align||'left';
+   const lines=serial(e.text,n).split('\n');lines.forEach((l,j)=>g.fillText(l,0,j*fs*1.2));const mw=Math.max(...lines.map(l=>g.measureText(l).width));e._bw=mw/sc;e._bh=lines.length*fs*1.2/sc;e._ox=e.align==='center'?-e._bw/2:e.align==='right'?-e._bw:0}
+  else if(e.type==='barcode'){const c=makeBarcode(serial(e.text,n));g.imageSmoothingEnabled=false;g.drawImage(c,0,0,e.w*sc,e.h*sc);if(e.hr){g.font='400 '+(2.6*sc)+'px sans-serif';g.fillStyle='#000';g.textAlign='center';g.textBaseline='top';g.fillText(serial(e.text,n),e.w*sc/2,e.h*sc+0.6*sc)}e._bw=e.w;e._bh=e.h+(e.hr?3.4:0);e._ox=0}
+  else if(e.type==='qr'){const c=makeQR(serial(e.text,n));g.imageSmoothingEnabled=false;g.drawImage(c,0,0,e.w*sc,e.w*sc);e._bw=e.w;e._bh=e.w;e._ox=0}
+  else if(e.type==='image'&&imgs[e.id]){g.drawImage(imgs[e.id],0,0,e.w*sc,e.h*sc);e._bw=e.w;e._bh=e.h;e._ox=0}
+  if(showSel&&i===sel){g.strokeStyle='#0b5cc6';g.setLineDash([4,3]);g.lineWidth=1.5;g.strokeRect((e._ox||0)*sc-2,-2,(e._bw||5)*sc+4,(e._bh||5)*sc+4)}
+  g.restore()});
+ g.restore();
+ if(showSel){g.beginPath();if(ROUND){g.ellipse(W*sc/2,H*sc/2,W*sc/2-.5,H*sc/2-.5,0,0,7)}else{g.rect(.5,.5,W*sc-1,H*sc-1)}g.strokeStyle='#9aa7bd';g.setLineDash([]);g.lineWidth=1;g.stroke();
+  g.strokeStyle='rgba(224,64,43,.35)';g.setLineDash([3,3]);g.strokeRect(2*sc,2*sc,(W-4)*sc,(H-4)*sc)}
+ g.restore()}
+function draw(){const sc=pxmm(),dpr=window.devicePixelRatio||1;cv.width=W*sc*dpr;cv.height=H*sc*dpr;cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';cx.setTransform(dpr,0,0,dpr,0,0);render(cx,sc,0,true);list();props()}
+let uid=1;
+function add(t,o={}){const base={id:uid++,type:t,x:W*0.08,y:H*0.1,rot:0};
+ if(t==='text')Object.assign(base,{text:'상품명을 입력하세요',size:Math.max(6,Math.min(18,H*0.35)),bold:true,align:'left',color:'#000000'});
+ if(t==='barcode')Object.assign(base,{text:'8801234567890',w:Math.min(W*0.8,60),h:Math.min(H*0.35,15),hr:true});
+ if(t==='qr')Object.assign(base,{text:'https://www.muzilabel.co.kr',w:Math.min(W,H)*0.6});
+ Object.assign(base,o);els.push(base);sel=els.length-1;draw()}
+function preset(p){els=[];
+ if(p==='product'){add('text',{text:'상품명',size:Math.min(16,H*0.3),y:H*0.08});add('text',{text:'용량 / 원산지',size:Math.min(9,H*0.18),bold:false,y:H*0.32});add('barcode',{y:H*0.52,h:Math.min(H*0.3,14)})}
+ if(p==='qr'){const q=Math.min(W,H)*0.7;add('qr',{x:W*0.06,y:(H-q)/2,w:q});add('text',{text:'스캔하고\n자세히 보기',x:W*0.06+q+3,y:H*0.35,size:Math.min(11,H*0.2)})}
+ if(p==='addr'){add('text',{text:'받는 분: 홍길동 님',size:Math.min(12,H*0.2),y:H*0.12});add('text',{text:'주소를 입력하세요\n연락처 010-0000-0000',size:Math.min(9,H*0.15),bold:false,y:H*0.42})}
+ sel=0;draw()}
+function list(){const L=document.getElementById('list');L.innerHTML='';els.forEach((e,i)=>{const d=document.createElement('div');d.className='item'+(i===sel?' on':'');const nm={text:'글자',barcode:'바코드',qr:'QR',image:'이미지'}[e.type];d.innerHTML='<span>'+nm+(e.text?' · '+String(e.text).split('\n')[0].slice(0,14):'')+'</span><span>✕</span>';d.onclick=ev=>{if(ev.target.textContent==='✕'){els.splice(i,1);sel=-1}else sel=i;draw()};L.appendChild(d)})}
+function inp(lbl,key,type='text',extra=''){return '<label>'+lbl+'</label>'+(type==='area'?'<textarea data-k="'+key+'">'+(els[sel][key]??'')+'</textarea>':'<input type="'+type+'" data-k="'+key+'" value="'+(els[sel][key]??'')+'" '+extra+'>')}
+function props(){const P=document.getElementById('props');if(sel<0||!els[sel]){P.innerHTML='<div class="hint">요소를 선택하면 여기서 내용과 크기를 바꿀 수 있습니다. 빨간 점선 안쪽(가장자리 2mm)에 배치하면 안전합니다.</div>';return}
+ const e=els[sel];let h='<h2>선택한 요소</h2>';
+ if(e.type==='text')h+=inp('내용','text','area')+'<div class="row"><div>'+inp('글자 크기(pt)','size','number','step="0.5" min="3"')+'</div><div><label>정렬</label><select data-k="align"><option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option></select></div></div><div class="row"><div class="chk"><input type="checkbox" data-k="bold" '+(e.bold?'checked':'')+'><span>굵게</span></div><div>'+inp('색','color','color')+'</div></div>';
+ if(e.type==='barcode')h+=inp('바코드 내용 (CODE128)','text')+'<div class="row"><div>'+inp('폭(mm)','w','number','step="0.5"')+'</div><div>'+inp('높이(mm)','h','number','step="0.5"')+'</div></div><div class="chk"><input type="checkbox" data-k="hr" '+(e.hr?'checked':'')+'><span>숫자 표시</span></div>';
+ if(e.type==='qr')h+=inp('QR 내용 (주소·문자)','text')+inp('크기(mm)','w','number','step="0.5"');
+ if(e.type==='image')h+='<div class="row"><div>'+inp('폭(mm)','w','number','step="0.5"')+'</div><div>'+inp('높이(mm)','h','number','step="0.5"')+'</div></div>';
+ h+='<div class="row"><div>'+inp('X(mm)','x','number','step="0.5"')+'</div><div>'+inp('Y(mm)','y','number','step="0.5"')+'</div><div><label>회전</label><select data-k="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div>';
+ h+='<div class="btns" style="margin-top:10px"><button onclick="dup()">복제</button><button class="warn" onclick="els.splice(sel,1);sel=-1;draw()">삭제</button></div>';
+ P.innerHTML=h;P.querySelectorAll('select[data-k]').forEach(s=>s.value=e[s.dataset.k]);
+ P.querySelectorAll('[data-k]').forEach(c=>{c.oninput=c.onchange=()=>{const k=c.dataset.k;let v=c.type==='checkbox'?c.checked:c.value;if(c.type==='number'||k==='rot')v=parseFloat(v)||0;e[k]=v;const sc=pxmm();render(cx,sc,0,true);if(k==='text')list()}})}
+function dup(){const c=JSON.parse(JSON.stringify(els[sel]));c.id=uid++;c.x+=2;c.y+=2;if(els[sel].type==='image')imgs[c.id]=imgs[els[sel].id];els.push(c);sel=els.length-1;draw()}
+// drag
+let drag=null;
+function pos(ev){const r=cv.getBoundingClientRect(),sc=pxmm();const p=ev.touches?ev.touches[0]:ev;return{x:(p.clientX-r.left)/sc,y:(p.clientY-r.top)/sc}}
+function hit(p){for(let i=els.length-1;i>=0;i--){const e=els[i];let dx=p.x-e.x,dy=p.y-e.y;const a=-(e.rot||0)*Math.PI/180;const rx=dx*Math.cos(a)-dy*Math.sin(a),ry=dx*Math.sin(a)+dy*Math.cos(a);const ox=e._ox||0;if(rx>=ox-1&&rx<=ox+(e._bw||5)+1&&ry>=-1&&ry<=(e._bh||5)+1)return i}return -1}
+function down(ev){const p=pos(ev);const i=hit(p);sel=i;if(i>=0){drag={i,dx:p.x-els[i].x,dy:p.y-els[i].y};ev.preventDefault()}draw()}
+function move(ev){if(!drag)return;const p=pos(ev);const e=els[drag.i];e.x=Math.round((p.x-drag.dx)*2)/2;e.y=Math.round((p.y-drag.dy)*2)/2;render(cx,pxmm(),0,true);ev.preventDefault()}
+function up(){if(drag){drag=null;props()}}
+cv.addEventListener('mousedown',down);window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+cv.addEventListener('touchstart',down,{passive:false});window.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',up);
+window.addEventListener('keydown',ev=>{if(sel<0||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[ev.key];if(d){els[sel].x+=d[0];els[sel].y+=d[1];ev.preventDefault();draw()}if(ev.key==='Delete'){els.splice(sel,1);sel=-1;draw()}});
+document.getElementById('imgf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const id=uid;const w=Math.min(W*0.4,30),h=w*im.height/im.width;add('image',{w,h,src:r.result});imgs[id]=im;draw()};im.src=r.result};r.readAsDataURL(f);ev.target.value=''};
+function label(n,dpmm){const c=document.createElement('canvas');c.width=Math.round(W*dpmm);c.height=Math.round(H*dpmm);render(c.getContext('2d'),dpmm,n,false);return c}
+function count(){return Math.max(1,Math.min(2000,+document.getElementById('sCount').value||1))}
+function exportPDF(){const {jsPDF}=window.jspdf;const o=W>H?'l':'p';const pdf=new jsPDF({orientation:o,unit:'mm',format:[W,H]});const N=count();
+ for(let n=0;n<N;n++){if(n)pdf.addPage([W,H],o);const c=label(n,12);pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,W,H)}
+ pdf.save('label_'+W+'x'+H+'mm.pdf')}
+function exportPNG(){const c=label(0,11.811);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='label_'+W+'x'+H+'mm.png';a.click()}
+function saveJSON(){const data={W,H,ROUND,size:sizeSel.value,els};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='label_design.json';a.click()}
+document.getElementById('jf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);sizeSel.value=d.size||'custom';if(d.size==='custom'){document.getElementById('cw').value=d.W;document.getElementById('ch').value=d.H}document.getElementById('round').checked=!!d.ROUND;els=d.els||[];imgs={};let pend=0;els.forEach(e=>{e.id=uid++;if(e.type==='image'&&e.src){pend++;const im=new Image();im.onload=()=>{imgs[e.id]=im;draw()};im.src=e.src}});sel=-1;readSize()});ev.target.value=''};
+window.addEventListener('resize',draw);
+sizeSel.value='100x50';readSize();preset('product');
+</script></body></html>
