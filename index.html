@@ -74,15 +74,16 @@ h2{font-size:32px;margin:6px 0 10px;color:var(--navy);letter-spacing:-.5px}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .res{flex:1;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:#55627a;gap:8px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;transition:.15s;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:inherit}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;transition:.15s;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:inherit;min-width:0}
 .card:hover{border-color:var(--blue);box-shadow:0 6px 18px rgba(11,42,91,.1);transform:translateY(-2px)}
 .pic{height:120px;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pic svg{max-width:100%;height:auto}
 .nm{font-weight:800;font-size:17px;color:var(--navy)}.sm{font-size:12px;color:var(--mut)}
 .pr{font-size:14px}.pr b{color:var(--navy);font-size:16px}.pr s{color:#9aa6b8;font-size:12px;margin-right:4px}
 .tg{font-size:11px;font-weight:700;background:var(--yel);color:var(--navy);border-radius:10px;padding:2px 7px;margin-right:4px}
 .go{font-size:12px;font-weight:800;color:var(--blue);margin-top:auto}
 .empty{padding:40px;text-align:center;color:var(--mut)}
-@media(max-width:760px){.fw{flex-direction:column}.f{position:static;width:100%;flex:auto}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.fw{flex-direction:column}.f{position:static;width:100%;flex:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* materials */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
 .mc{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;display:flex;flex-direction:column}
@@ -91,6 +92,8 @@ h2{font-size:32px;margin:6px 0 10px;color:var(--navy);letter-spacing:-.5px}
 .mc p{font-size:14px;margin:0 0 10px;color:#36435c}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin:0 4px 6px 0;background:#e8eef8;color:var(--navy)}
 .price{margin-top:auto;font-size:13px;color:#55627a}.price b{font-size:18px;color:var(--navy)}
+.mc .go{display:inline-block;margin:auto 0 8px;font-size:14px;text-decoration:none}
+.mc .go + .price{margin-top:0}
 .tw{overflow-x:auto;margin-top:22px}
 table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;min-width:640px}
 th,td{padding:11px 10px;border-bottom:1px solid #eef1f6;text-align:center}
@@ -150,9 +153,9 @@ body{padding-bottom:78px}.toast{bottom:92px}}
  <div>
   <span class="k">무지 롤라벨 전문, 라벨친구</span>
   <h1>1롤부터 주문하는<br>무지 롤라벨</h1>
-  <p>52가지 사이즈 · 4가지 재질의 무지 롤라벨을 1롤부터 주문하세요.<br>필플러스 자체 공장에서 만들어 바로 보내드립니다.</p>
+  <p><span data-n="plain">52</span>가지 사이즈 · 4가지 재질의 무지 롤라벨을 1롤부터 주문하세요.<br>필플러스 자체 공장에서 만들어 바로 보내드립니다.</p>
   <a class="btn y" href="#sizes">사이즈로 찾기</a><a class="btn o" href="#order">견적·주문 문의</a>
-  <div class="stats"><div><b>52</b><span>가지 사이즈</span></div><div><b>4</b><span>가지 재질 + PET 봉인</span></div><div><b>1롤</b><span>부터 주문</span></div><div><b>10%</b><span>10롤 이상 할인</span></div></div>
+  <div class="stats"><div><b data-n="plain">52</b><span>가지 무지 롤라벨 사이즈</span></div><div><b>4</b><span>가지 재질 + PET 봉인 <span data-n="seal">5</span>가지</span></div><div><b>1롤</b><span>부터 주문</span></div><div><b>10%</b><span>10롤 이상 할인</span></div></div>
  </div>
  <div class="roll"><img src="roll-hero.webp" alt="아트지 무지 롤라벨 — 지관 내경 40mm·75mm 롤, 라벨친구(필플러스) 공장 생산" width="600" height="439" fetchpriority="high" decoding="async"></div>
 </div></section>
@@ -166,7 +169,7 @@ body{padding-bottom:78px}.toast{bottom:92px}}
    <h3>라벨 폭 (가로)</h3><div class="chips" id="wf"></div>
    <h3>형태</h3><div class="chips" id="tf"></div>
    <h3>재질</h3><select id="mat"><option value="0">아트지</option><option value="1">유포지</option><option value="2">아트감열지</option><option value="3">은무데드롱</option></select>
-   <h3>정렬</h3><select id="sort"><option value="w">폭 큰 순</option><option value="a">면적 작은 순</option><option value="p">가격 낮은 순</option></select>
+   <h3>정렬</h3><select id="sort"><option value="w">폭 큰 순</option><option value="a">면적 작은 순</option><option value="p">가격 낮은 순</option><option value="u">매당 단가 낮은 순</option></select>
    <p class="sm" style="margin-top:14px">목록에 없는 사이즈도 주문 제작할 수 있습니다. <a href="#order" style="color:var(--blue);font-weight:700">문의하기</a></p>
   </div>
   <div class="res"><div class="top"><span id="cnt"></span><span class="sm">가격은 1롤 기준 (부가세 포함) · 10롤 이상 10% 할인</span></div><div class="grid" id="g"></div></div>
@@ -177,10 +180,10 @@ body{padding-bottom:78px}.toast{bottom:92px}}
  <div class="eb">MATERIALS</div><h2>재질 비교</h2>
  <p class="lead">용도와 프린터에 맞는 재질을 고르세요. 헷갈리시면 주문 문의에 용도만 적어 주셔도 맞는 재질·리본을 추천해 드립니다.</p>
  <div class="cards">
-  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fff,#f1f3f6)"></div><h3>아트지</h3><div class="en">Art paper · 코팅 종이</div><p>표면이 매끄러운 종이 라벨로 글자·바코드가 선명하게 인쇄됩니다. 가장 많이 쓰는 기본 재질입니다.</p><div><span class="tag">상품 표시</span><span class="tag">바코드·물류</span><span class="tag">실내 보관</span></div><div class="price">1롤 <b>11,550원</b>부터</div></div>
-  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fff,#e9f1f8)"></div><h3>유포지</h3><div class="en">Synthetic paper · 합성지</div><p>플라스틱 계열 합성지라 물·습기에 강하고 잘 찢어지지 않습니다.</p><div><span class="tag">냉장·냉동</span><span class="tag">화장품·욕실</span><span class="tag">습한 환경</span></div><div class="price">1롤 <b>13,200원</b>부터</div></div>
-  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fffef7,#f3f1e6)"></div><h3>아트감열지</h3><div class="en">Direct thermal · 감열지</div><p>열을 받으면 검게 발색되어 <b>리본 없이</b> 감열 프린터로 바로 인쇄합니다. 열·햇빛에 오래 두면 변색될 수 있습니다.</p><div><span class="tag">택배 송장</span><span class="tag">물류·출고</span><span class="tag">단기 표시</span></div><div class="price">1롤 <b>13,750원</b>부터</div></div>
-  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#e6e9ee,#b9c0ca 60%,#dde1e7)"></div><h3>은무데드롱</h3><div class="en">Silver matte PET · 은색 무광 필름</div><p>은색 무광 필름 라벨로 내구성이 좋아 오래 붙여 두는 용도에 씁니다.</p><div><span class="tag">장비 명판</span><span class="tag">자산관리</span><span class="tag">전기·전자</span></div><div class="price">1롤 <b>24,200원</b>부터</div></div>
+  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fff,#f1f3f6)"></div><h3>아트지</h3><div class="en">Art paper · 코팅 종이</div><p>표면이 매끄러운 종이 라벨로 글자·바코드가 선명하게 인쇄됩니다. 가장 많이 쓰는 기본 재질입니다.</p><div><span class="tag">상품 표시</span><span class="tag">바코드·물류</span><span class="tag">실내 보관</span></div><a class="go" href="art-label.html">아트지 자세히 보기 →</a><div class="price">1롤 <b>11,550원</b>부터</div></div>
+  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fff,#e9f1f8)"></div><h3>유포지</h3><div class="en">Synthetic paper · 합성지</div><p>플라스틱 계열 합성지라 물·습기에 강하고 잘 찢어지지 않습니다.</p><div><span class="tag">냉장·냉동</span><span class="tag">화장품·욕실</span><span class="tag">습한 환경</span></div><a class="go" href="yupo-label.html">유포지 자세히 보기 →</a><div class="price">1롤 <b>13,200원</b>부터</div></div>
+  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#fffef7,#f3f1e6)"></div><h3>아트감열지</h3><div class="en">Direct thermal · 감열지</div><p>열을 받으면 검게 발색되어 <b>리본 없이</b> 감열 프린터로 바로 인쇄합니다. 열·햇빛에 오래 두면 변색될 수 있습니다.</p><div><span class="tag">택배 송장</span><span class="tag">물류·출고</span><span class="tag">단기 표시</span></div><a class="go" href="thermal-label.html">감열지 자세히 보기 →</a><div class="price">1롤 <b>13,750원</b>부터</div></div>
+  <div class="mc"><div class="sw" style="background:linear-gradient(135deg,#e6e9ee,#b9c0ca 60%,#dde1e7)"></div><h3>은무데드롱</h3><div class="en">Silver matte PET · 은색 무광 필름</div><p>은색 무광 필름 라벨로 내구성이 좋아 오래 붙여 두는 용도에 씁니다.</p><div><span class="tag">장비 명판</span><span class="tag">자산관리</span><span class="tag">전기·전자</span></div><a class="go" href="silver-label.html">은무데드롱 자세히 보기 →</a><div class="price">1롤 <b>24,200원</b>부터</div></div>
   <div class="mc"><div class="sw" style="background:linear-gradient(135deg,rgba(230,240,251,.9),rgba(255,255,255,.6) 45%,rgba(205,222,243,.9))"></div><h3>PET 투명 (봉인라벨)</h3><div class="en">Clear PET · 투명 필름</div><p>투명 필름이라 붙여도 제품 디자인이 그대로 보입니다. 화장품 단상자·용기 봉인에 주로 씁니다.</p><div><span class="tag">화장품 봉인</span><span class="tag">개봉 확인</span><span class="tag">봉인부착기용</span></div><div class="price">1롤(2,000매) <b>5,000원</b>부터</div></div>
  </div>
  <div class="tw"><table>
@@ -232,7 +235,7 @@ body{padding-bottom:78px}.toast{bottom:92px}}
 
 <footer><div class="wrap fl">
  <div><b>라벨친구</b> · (주)필플러스<br>경기도 화성시 효행구 정남면 여의동길 90-16 · 사업자등록번호 124-86-47907 · 대표 최종필<br>T. 010-2261-4984 · 031-238-5877 · mpoint@naver.com</div>
- <div><a href="https://www.fillplus.co.kr/" target="_blank" rel="noopener">필플러스 봉인부착기 ↗</a><br><a href="https://labellab.co.kr/" target="_blank" rel="noopener">라벨연구소 (인쇄 라벨) ↗</a></div>
+ <div><a href="thermal-label.html">감열지 롤라벨</a> · <a href="yupo-label.html">유포지 라벨</a> · <a href="art-label.html">아트지 롤라벨</a> · <a href="silver-label.html">은무데드롱 라벨</a><br><a href="https://www.fillplus.co.kr/" target="_blank" rel="noopener">필플러스 봉인부착기 ↗</a><br><a href="https://labellab.co.kr/" target="_blank" rel="noopener">라벨연구소 (인쇄 라벨) ↗</a></div>
 </div></footer>
 <div class="mbar" id="mbar" role="navigation" aria-label="빠른 주문 메뉴"><a href="#sizes">사이즈로 바로 찾기</a><a class="y" href="#order">빠른 견적·주문 문의</a></div>
 <div class="toast" id="toast"></div>
@@ -243,29 +246,59 @@ const MAT=[[15000,11550],[16500,13200],[15000,13750],[25000,24200]];
 const WG=[["전체",()=>true],["100mm",s=>s.w==100],["80~90mm",s=>s.w>=80&&s.w<=90],["55~75mm",s=>s.w>=55&&s.w<=75],["50mm 이하",s=>s.w<=50]];
 const TG=[["전체",()=>true],["절취선",s=>s.perf],["2열",s=>s.two],["원형",s=>s.round&&!s.seal],["봉인라벨(PET 투명)",s=>s.seal],["일반",s=>!s.perf&&!s.two&&!s.round]];
 let wi=0,ti=0;
-function chips(id,arr,get,set){const el=document.getElementById(id);arr.forEach((a,i)=>{const c=document.createElement('span');c.className='chip'+(i===get()?' on':'');c.textContent=a[0];c.onclick=()=>{set(i);[...el.children].forEach((x,j)=>x.classList.toggle('on',j===i));render()};el.appendChild(c)})}
+// [2] 규격 수는 데이터 배열에서 자동 계산 (무지 롤라벨 / PET 봉인)
+const NP=D.filter(s=>!s.seal).length,NS=D.filter(s=>s.seal).length;
+document.querySelectorAll('[data-n]').forEach(el=>el.textContent=el.dataset.n==='seal'?NS:NP);
+// [5] 1롤 할인가 / 롤당 매수 / 매당 단가 / 10롤 구매 시 롤당 가격(10% 할인, 10원 단위 반올림)
+function price(s,m){return s.sp||MAT[m][1]+s.sur}
+function perRoll(s){return s.seal?2000:Math.floor(75000/(s.h+3))*(s.two?2:1)}
+function unit(s,m){return Math.round(price(s,m)/perRoll(s)*10)/10}
+function p10(s,m){return Math.round(price(s,m)*0.9/10)*10}
+// [4] 주소로 재질·폭 미리 선택: ?material=art|yupo|thermal|silver&w=100|80|55|50
+const PMK=['art','yupo','thermal','silver'];          // 재질 select 값 0~3 순서
+const PWK=['100','80','55','50'];                      // 폭 필터 WG[1]~WG[4] 순서
+const sp0=new URLSearchParams(location.search);
+const okM=PMK.indexOf(sp0.get('material')),okW=PWK.indexOf(sp0.get('w'));
+if(okM>=0){document.getElementById('mat').value=okM;document.getElementById('omat').selectedIndex=okM}  // 사이즈 찾기 재질 + 주문 폼 재질 함께 맞춤
+if(okW>=0)wi=okW+1;
+function syncUrl(){const u=new URL(location.href);const m=+document.getElementById('mat').value;
+ if(m===0)u.searchParams.delete('material');else u.searchParams.set('material',PMK[m]);
+ if(wi===0)u.searchParams.delete('w');else u.searchParams.set('w',PWK[wi-1]);
+ history.replaceState(history.state,'',u.pathname+u.search+u.hash)}
+function chips(id,arr,get,set){const el=document.getElementById(id);arr.forEach((a,i)=>{const c=document.createElement('span');c.className='chip'+(i===get()?' on':'');c.textContent=a[0];c.onclick=()=>{set(i);[...el.children].forEach((x,j)=>x.classList.toggle('on',j===i));render();if(id==='wf')syncUrl()};el.appendChild(c)})}
 chips('wf',WG,()=>wi,v=>wi=v);chips('tf',TG,()=>ti,v=>ti=v);
 function svg(s){const cols=s.two?2:1,lw=cols*s.w+(cols-1)*3,sc=Math.min(140/lw,100/(s.h*1.6),2.2);let o=`<svg width="150" height="110" viewBox="0 0 150 110" role="img" aria-label="${s.seal?'Ø'+s.w+'mm PET 투명 봉인라벨':s.w+'×'+s.h+'mm '+(s.perf?'절취선 ':'')+(s.two?'2열 ':'')+(s.round?'원형 ':'')+'무지 롤라벨'} 배열 미리보기">`;const x0=(150-(lw+8)*sc)/2;o+=`<rect x="${x0}" y="0" width="${(lw+8)*sc}" height="110" fill="#dfe7f3"/>`;let y=8;while(y<110){for(let k=0;k<cols;k++){const x=x0+4*sc+k*(s.w+3)*sc;o+=s.seal?`<ellipse cx="${x+s.w*sc/2}" cy="${y+s.h*sc/2}" rx="${s.w*sc/2}" ry="${s.h*sc/2}" fill="#e6f0fb" fill-opacity=".7" stroke="#7d93b3"/>`:s.round?`<ellipse cx="${x+s.w*sc/2}" cy="${y+s.h*sc/2}" rx="${s.w*sc/2}" ry="${s.h*sc/2}" fill="#fff" stroke="#9aa7bd"/>`:`<rect x="${x}" y="${y}" width="${s.w*sc}" height="${s.h*sc}" rx="2" fill="#fff" stroke="#9aa7bd"/>`}if(s.perf)o+=`<line x1="${x0}" x2="${x0+(lw+8)*sc}" y1="${y+s.h*sc+1.5*sc}" y2="${y+s.h*sc+1.5*sc}" stroke="#5b6b85" stroke-dasharray="3 3"/>`;y+=(s.h+3)*sc}return o+'</svg>'}
 let L=[];
 function render(){const q=document.getElementById('q').value.replace(/[×*X ]/g,'x').toLowerCase().trim(),m=+document.getElementById('mat').value,so=document.getElementById('sort').value;
  L=D.filter(s=>WG[wi][1](s)&&TG[ti][1](s)&&(!q||(s.w+'x'+s.h).includes(q)));
- L.sort((a,b)=>so==='w'?(b.w-a.w||a.h-b.h):so==='a'?(a.w*a.h-b.w*b.h):((a.sp||MAT[m][1]+a.sur)-(b.sp||MAT[m][1]+b.sur)));
- document.getElementById('cnt').textContent=L.length+'개 사이즈';
- document.getElementById('g').innerHTML=L.length?L.map((s,i)=>{const per=s.seal?2000:Math.floor(75000/(s.h+3))*(s.two?2:1);const t=(s.perf?'<span class="tg">절취선</span>':'')+(s.two?'<span class="tg">2열</span>':'')+(s.seal?'<span class="tg" style="background:#cfe3fb">봉인 · PET 투명</span>':s.round?'<span class="tg">원형</span>':'');
-  return `<button class="card" data-i="${i}"><div class="pic">${svg(s)}</div><div class="nm">${s.seal?'Ø'+s.w+' mm':s.w+' × '+s.h+' mm'}</div><div>${t}</div><div class="sm">롤당 ${s.seal?'':'약 '}${per.toLocaleString()}매</div><div class="pr">${s.seal?'<b>'+s.sp.toLocaleString()+'원</b>':'<s>'+(MAT[m][0]+s.sur).toLocaleString()+'원</s><b>'+(MAT[m][1]+s.sur).toLocaleString()+'원</b>'}</div><div class="go">이 사이즈로 문의 →</div></button>`}).join(''):'<div class="empty">조건에 맞는 사이즈가 없습니다. 주문 제작을 문의해 주세요.</div>'}
+ L.sort((a,b)=>so==='w'?(b.w-a.w||a.h-b.h):so==='a'?(a.w*a.h-b.w*b.h):so==='u'?(unit(a,m)-unit(b,m)||price(a,m)-price(b,m)):((a.sp||MAT[m][1]+a.sur)-(b.sp||MAT[m][1]+b.sur)));
+ const lp=L.filter(s=>!s.seal).length,ls=L.length-lp;
+ document.getElementById('cnt').textContent=[lp?'무지 롤라벨 '+lp+'가지':'',ls?'PET 봉인 '+ls+'가지':''].filter(Boolean).join(' + ')+(lp&&ls?' (총 '+L.length+'개)':'');
+ document.getElementById('g').innerHTML=L.length?L.map((s,i)=>{const per=perRoll(s);const t=(s.perf?'<span class="tg">절취선</span>':'')+(s.two?'<span class="tg">2열</span>':'')+(s.seal?'<span class="tg" style="background:#cfe3fb">봉인 · PET 투명</span>':s.round?'<span class="tg">원형</span>':'');
+  return `<button class="card" data-i="${i}"><div class="pic">${svg(s)}</div><div class="nm">${s.seal?'Ø'+s.w+' mm':s.w+' × '+s.h+' mm'}</div><div>${t}</div><div class="sm">롤당 ${s.seal?'':'약 '}${per.toLocaleString()}매</div><div class="pr">${s.seal?'<b>'+s.sp.toLocaleString()+'원</b>':'<s>'+(MAT[m][0]+s.sur).toLocaleString()+'원</s><b>'+(MAT[m][1]+s.sur).toLocaleString()+'원</b>'}</div><div class="sm">매당 약 ${unit(s,m).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})}원<br>10롤 구매 시 롤당 ${p10(s,m).toLocaleString()}원</div><div class="go">이 사이즈로 문의 →</div></button>`}).join(''):'<div class="empty">조건에 맞는 사이즈가 없습니다. 주문 제작을 문의해 주세요.</div>'}
 ['q','mat','sort'].forEach(i=>document.getElementById(i).oninput=render);render();
+document.getElementById('mat').addEventListener('input',syncUrl);
+if(okM>=0||okW>=0)requestAnimationFrame(()=>document.getElementById('sizes').scrollIntoView());
 document.getElementById('g').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const s=L[+c.dataset.i];
  document.getElementById('osize').value=s.seal?('원형 Ø'+s.w):(s.w+'x'+s.h+(s.perf?' 절취선':'')+(s.two?' 2열':'')+(s.round?' 원형':''));
  const om=document.getElementById('omat');om.selectedIndex=s.seal?4:+document.getElementById('mat').value;
  document.getElementById('order').scrollIntoView({behavior:'smooth'});toast('주문 문의에 사이즈를 넣었습니다')});
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2200)}
 document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>document.getElementById('nav').classList.remove('open'));
+let sending=false;
 const f=document.getElementById('of');f.addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('omsg');
  if(!f.checkValidity()){f.reportValidity();return}
+ if(sending)return;sending=true;
  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
-  if(!r.ok)throw 0;m.style.color='#1a7f37';m.textContent='문의가 접수되었습니다. 확인 후 금액과 입금 계좌를 연락드리겠습니다.';f.reset()}
- catch(_){m.style.color='#d13b2b';m.textContent='전송에 실패했습니다. 010-2261-4984 또는 mpoint@naver.com으로 연락 주세요.'}});
+  if(!r.ok)throw 0;m.style.color='#1a7f37';m.textContent='문의가 접수되었습니다. 확인 후 금액과 입금 계좌를 연락드리겠습니다.';f.reset();
+  // [1] 네이버 전환: 문의 접수 성공 시에만 신청완료(lead) 1회 — 실패·검증오류는 위에서 빠져나가 호출 안 됨
+  if(window.naverConv)naverConv('lead')}
+ catch(_){m.style.color='#d13b2b';m.textContent='전송에 실패했습니다. 010-2261-4984 또는 mpoint@naver.com으로 연락 주세요.'}
+ finally{sending=false}});
 if('IntersectionObserver' in window){const mb=document.getElementById('mbar');new IntersectionObserver(es=>es.forEach(e=>mb.classList.toggle('off',e.isIntersecting)),{threshold:.15}).observe(document.getElementById('order'))}
 </script>
+<!-- 네이버 프리미엄 로그분석 공통 스크립트 + 전환 추적 (공통키는 naver-wa.js의 NAVER_WA_ID 한 곳에서 설정) -->
+<script src="https://wcs.naver.net/wcslog.js"></script>
+<script src="naver-wa.js"></script>
 </body>
 </html>
